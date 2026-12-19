@@ -1,0 +1,25 @@
+#!/sbin/openrc-run
+
+name="kernel2"
+description="Network kernel2 with YAML"
+
+supervisor="supervise-daemon"
+command="/usr/bin/kernel2"
+command_user="kernel2:kernel2"
+command_args="-d /var/lib/kernel2 -f /etc/kernel2/config.yaml"
+required_files="/etc/kernel2/config.yaml"
+required_dirs="/var/lib/kernel2"
+pidfile="/run/${RC_SVCNAME}.pid"
+extra_started_commands="reload"
+
+depend() {
+	need net
+	use dns
+	after firewall
+}
+
+reload() {
+	ebegin "Reloading ${RC_SVCNAME}"
+	$supervisor "$RC_SVCNAME" --signal HUP
+	eend $?
+}

@@ -1,0 +1,66 @@
+# Maintainer: qaqland <qaq@qaq.land>
+pkgname=kernel2
+pkgver=1.19.32
+pkgrel=0
+pkgdesc="Network kernel2 with YAML"
+url="https://example.com/"
+arch="all"
+license="GPL-3.0-or-later"
+makedepends="go"
+checkdepends="bash"
+pkgusers="$pkgname"
+pkggroups="$pkgname"
+install="$pkgname.pre-install"
+subpackages="$pkgname-doc $pkgname-openrc"
+options="net" # go
+
+_project="$(printf %s bWV0YWN1YmV4L21paG9tbw== | base64 -d)"
+source="kernel2-$pkgver.tar.gz::https://github.com/$_project/archive/v$pkgver.tar.gz
+	$pkgname.initd
+	"
+
+builddir="$srcdir/src"
+
+_tags="with_gvisor"
+
+prepare() {
+	rm -rf "$builddir"
+	mv "$srcdir"/*-"$pkgver" "$builddir"
+
+	default_prepare
+}
+
+build() {
+	local buildtime="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ)"
+	local mod="$(awk '$1 == "module" { print $2; exit }' go.mod)"
+
+	go build -v -trimpath -buildvcs=false \
+		-tags "$_tags" \
+		-ldflags "-s -w -buildid=
+			-X $mod/constant.Version=v$pkgver
+			-X $mod/constant.BuildTime=$buildtime" \
+		-o "$pkgname"
+}
+
+check() {
+	SKIP_INTEROP_TEST=1 go test -tags "$_tags" ./...
+}
+
+package() {
+	install -Dm755 "$pkgname" "$pkgdir"/usr/bin/$pkgname
+
+	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+
+	install -Dm644 README.md "$pkgdir"/usr/share/doc/$pkgname/README.md
+	install -Dm644 docs/config.yaml "$pkgdir"/usr/share/$pkgname/config.yaml
+
+	install -dm2750 -o root -g "$pkgname" "$pkgdir"/etc/$pkgname
+	install -dm2750 -o "$pkgname" -g "$pkgname" "$pkgdir"/var/lib/$pkgname
+
+	install -Dm755 "$srcdir"/$pkgname.initd "$pkgdir"/etc/init.d/$pkgname
+}
+
+sha512sums="
+9902589249b64c05233305ff922f0c8faee6c29a27be81f289ed077b20da823cc73ec7da21862b08c2e55f395befbc3a4fe90381f50882576b5375fe30e71a1e  kernel2-1.19.32.tar.gz
+83103cfb8ed80a9d31f2d5824e94c0643ca3808780fd42d8d56518019c5863582b71b2c61e81e1d48e245152d7c220bd2f2d22c4c3610af6f272cd1cc494f921  kernel2.initd
+"

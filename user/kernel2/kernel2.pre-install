@@ -1,0 +1,7 @@
+#!/bin/sh
+
+addgroup -S kernel2 2>/dev/null
+adduser -S -D -H -h /var/lib/kernel2 -s /sbin/nologin \
+	-G kernel2 -g kernel2 kernel2 2>/dev/null
+
+exit 0
