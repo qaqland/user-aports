@@ -1,0 +1,111 @@
+diff --git a/vendor/libghostty-vt/build.zig.zon b/vendor/libghostty-vt/build.zig.zon
+index 1c299c4..03a235f 100644
+--- a/vendor/libghostty-vt/build.zig.zon
++++ b/vendor/libghostty-vt/build.zig.zon
+@@ -9,11 +9,7 @@
+         // NOTE: We might not need to keep this around forever, but we need it
+         // for at least the 0.16.0 release cycle since we need fixes in
+         // Aro/translate-c itself.
+-        .translate_c = .{
+-            .lazy = true,
+-            .url = "https://codeberg.org/vancluever/translate-c/archive/4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz",
+-            .hash = "translate_c-0.0.0-Q_BUWhVNBwDOEcIqub4VFPJPB6D9dgwzUMHTX5KWr8Xr",
+-        },
++        .translate_c = .{ .path = "./translate-c" },
+ 
+         // Zig libs
+         .libxev = .{
+@@ -46,11 +42,7 @@
+             .hash = "zig_js-0.0.0-rjCAV7-GAADvMTBL7lPMuvDk7xgS9PCMIZWiOUXLZSlj",
+             .lazy = true,
+         },
+-        .uucode = .{
+-            // jacobsandlund/uucode
+-            .url = "https://deps.files.ghostty.org/uucode-2826a37a4562284fdacd8fa029d49509cc9bffcd.tar.gz",
+-            .hash = "uucode-0.2.0-ZZjBPlK5VADj7fdoq7G8LIHzD5o6FSkcBXXrRWr4jnrA",
+-        },
++        .uucode = .{ .path = "./uucode" },
+         .zig_wayland = .{
+             // codeberg ifreund/zig-wayland
+             .url = "https://deps.files.ghostty.org/wayland-0.6.0-lQa1kqz8AQADQmdNJsNhLoNHcnEGEUjrOaPV-dtEnEmX.tar.gz",
+@@ -124,10 +116,6 @@
+         // Other
+         .apple_sdk = .{ .path = "./pkg/apple-sdk" },
+         .android_ndk = .{ .path = "./pkg/android-ndk" },
+-        .iterm2_themes = .{
+-            .url = "https://deps.files.ghostty.org/ghostty-themes-release-20260831-151010-752a9c0.tgz",
+-            .hash = "N-V-__8AAEFmBABuDGOKxAI6VMg41b9euMZ-z7HS9EcUdaor",
+-            .lazy = true,
+-        },
++        .iterm2_themes = .{ .path = "./iterm2_themes" },
+     },
+ }
+diff --git a/vendor/libghostty-vt/pkg/gtk4-layer-shell/build.zig.zon b/vendor/libghostty-vt/pkg/gtk4-layer-shell/build.zig.zon
+index fd9d0cf..5df864b 100644
+--- a/vendor/libghostty-vt/pkg/gtk4-layer-shell/build.zig.zon
++++ b/vendor/libghostty-vt/pkg/gtk4-layer-shell/build.zig.zon
+@@ -15,8 +15,7 @@
+             .lazy = true,
+         },
+         .translate_c = .{
+-            .url = "https://codeberg.org/vancluever/translate-c/archive/4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz",
+-            .hash = "translate_c-0.0.0-Q_BUWhVNBwDOEcIqub4VFPJPB6D9dgwzUMHTX5KWr8Xr",
++            .path = "../../translate-c",
+             .lazy = true,
+         },
+     },
+diff --git a/vendor/libghostty-vt/pkg/harfbuzz/build.zig.zon b/vendor/libghostty-vt/pkg/harfbuzz/build.zig.zon
+index b3f3c23..dcedb45 100644
+--- a/vendor/libghostty-vt/pkg/harfbuzz/build.zig.zon
++++ b/vendor/libghostty-vt/pkg/harfbuzz/build.zig.zon
+@@ -5,8 +5,7 @@
+     .paths = .{""},
+     .dependencies = .{
+         .translate_c = .{
+-            .url = "https://codeberg.org/vancluever/translate-c/archive/4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz",
+-            .hash = "translate_c-0.0.0-Q_BUWhVNBwDOEcIqub4VFPJPB6D9dgwzUMHTX5KWr8Xr",
++            .path = "../../translate-c",
+             .lazy = true,
+         },
+ 
+diff --git a/vendor/libghostty-vt/pkg/macos/build.zig.zon b/vendor/libghostty-vt/pkg/macos/build.zig.zon
+index f70cb80..2b3d983 100644
+--- a/vendor/libghostty-vt/pkg/macos/build.zig.zon
++++ b/vendor/libghostty-vt/pkg/macos/build.zig.zon
+@@ -6,8 +6,7 @@
+     .dependencies = .{
+         .apple_sdk = .{ .path = "../apple-sdk" },
+         .translate_c = .{
+-            .url = "https://codeberg.org/vancluever/translate-c/archive/4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz",
+-            .hash = "translate_c-0.0.0-Q_BUWhVNBwDOEcIqub4VFPJPB6D9dgwzUMHTX5KWr8Xr",
++            .path = "../../translate-c",
+             .lazy = true,
+         },
+     },
+diff --git a/vendor/libghostty-vt/pkg/wuffs/build.zig.zon b/vendor/libghostty-vt/pkg/wuffs/build.zig.zon
+index 2813fb7..7b476cb 100644
+--- a/vendor/libghostty-vt/pkg/wuffs/build.zig.zon
++++ b/vendor/libghostty-vt/pkg/wuffs/build.zig.zon
+@@ -5,8 +5,7 @@
+     .dependencies = .{
+         .translate_c = .{
+             .lazy = true,
+-            .url = "https://codeberg.org/vancluever/translate-c/archive/4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz",
+-            .hash = "translate_c-0.0.0-Q_BUWhVNBwDOEcIqub4VFPJPB6D9dgwzUMHTX5KWr8Xr",
++            .path = "../../translate-c",
+         },
+ 
+         // google/wuffs
+diff --git a/vendor/libghostty-vt/translate-c/build.zig.zon b/vendor/libghostty-vt/translate-c/build.zig.zon
+--- a/vendor/libghostty-vt/translate-c/build.zig.zon
++++ b/vendor/libghostty-vt/translate-c/build.zig.zon
+@@ -9,8 +9,7 @@
+ 
+     .dependencies = .{
+         .aro = .{
+-            .url = "https://github.com/vancluever/arocc/archive/f97cdfc3779aec4b242299e2fc9a1c828c3547c6.tar.gz",
+-            .hash = "aro-0.0.0-JSD1Qk6lNgDdcDV4Vh7Sfy-34m2TluIVOdPzMmj_0BjX",
++            .path = "./aro",
+         },
+     },
+ 

@@ -1,0 +1,24 @@
+diff --git a/src/app/api.rs b/src/app/api.rs
+--- a/src/app/api.rs
++++ b/src/app/api.rs
+@@ -1388,7 +1388,7 @@ pub(super) mod test_support {
+         }
+         #[cfg(not(windows))]
+         {
+-            "/usr/bin/true"
++            "/bin/true"
+         }
+     }
+ 
+diff --git a/src/app/api/worktrees.rs b/src/app/api/worktrees.rs
+--- a/src/app/api/worktrees.rs
++++ b/src/app/api/worktrees.rs
+@@ -657,7 +657,7 @@ mod tests {
+ 
+     #[cfg(not(windows))]
+     fn test_shell() -> &'static str {
+-        "/usr/bin/true"
++        "/bin/true"
+     }
+ 
+     fn app_with_parent(repo: &Path) -> App {

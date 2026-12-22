@@ -1,0 +1,97 @@
+# Maintainer: qaqland <qaq@qaq.land>
+pkgname=herdr-tui
+pkgver=0.9.5
+pkgrel=0
+pkgdesc="Terminal workspace manager for coding agents"
+url="https://herdr.dev/tui/"
+arch="x86_64"
+license="Apache-2.0"
+depends="curl git openssh-client procps"
+makedepends="cargo linux-headers"
+checkdepends="bash cargo-nextest coreutils git python3"
+subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
+source="$pkgname-$pkgver.tar.gz::https://github.com/herdrdev/herdr/archive/refs/tags/v$pkgver.tar.gz
+	zig-0.16.0-$CARCH.tar.xz::https://ziglang.org/download/0.16.0/zig-$CARCH-linux-0.16.0.tar.xz
+	uucode-2826a37a4562284fdacd8fa029d49509cc9bffcd.tar.gz::https://deps.files.ghostty.org/uucode-2826a37a4562284fdacd8fa029d49509cc9bffcd.tar.gz
+	translate-c-4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz::https://codeberg.org/vancluever/translate-c/archive/4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz
+	arocc-f97cdfc3779aec4b242299e2fc9a1c828c3547c6.tar.gz::https://github.com/vancluever/arocc/archive/f97cdfc3779aec4b242299e2fc9a1c828c3547c6.tar.gz
+	ghostty-themes-release-20260831-151010-752a9c0.tgz::https://deps.files.ghostty.org/ghostty-themes-release-20260831-151010-752a9c0.tgz
+	alpine-target.patch
+	zig-deps.patch
+	alpine-tests.patch
+	"
+builddir="$srcdir/herdr-$pkgver"
+options="net" # cargo dependencies
+export ZIG="$srcdir/zig-$CARCH-linux-0.16.0/zig"
+
+prepare() {
+	if [ -d "$srcdir/uucode-2826a37a4562284fdacd8fa029d49509cc9bffcd" ]; then
+		mv "$srcdir/uucode-2826a37a4562284fdacd8fa029d49509cc9bffcd" vendor/libghostty-vt/uucode
+		mv "$srcdir/translate-c" vendor/libghostty-vt/translate-c
+		mv "$srcdir/aro-0.0.0-JSD1Qk6lNgDdcDV4Vh7Sfy-34m2TluIVOdPzMmj_0BjX" \
+			vendor/libghostty-vt/translate-c/aro
+		mv "$srcdir/N-V-__8AAEFmBABuDGOKxAI6VMg41b9euMZ-z7HS9EcUdaor" \
+			vendor/libghostty-vt/iterm2_themes
+	fi
+	default_prepare
+	cargo fetch --target="$CTARGET" --locked
+}
+
+build() {
+	cargo build --frozen --release
+}
+
+check() {
+	# PTY/network tests and UID/SSH permission tests are sensitive to
+	# Alpine and rootbld's user namespace. Run the rest as upstream does.
+	local _filter='not binary(live_handoff) and not binary(cross_area) and not binary(detach_reattach)'
+	local _t
+	for _t in \
+		foreground_job_detects_agent_behind_shell_wrapper \
+		primary_screen_replay_honors_ed3_for_droid_at_chunk_boundaries \
+		same_tab_geometry_follows_meaningful_client_activity \
+		federated_client_starts_without_local_and_survives_its_restart \
+		auto_update_does_not_reload_agents_whose_check_failed \
+		auto_update_reloads_manifest_cache_after_remote_commit \
+		auto_update_reloads_manifest_cache_when_remote_is_already_current \
+		config_metadata_preserves_ownership_and_acl_without_inheriting_extra_access \
+		shared_ssh_control_path_is_stable_scoped_and_bounded \
+		shared_ssh_staging_path_fits_with_maximum_uid_width \
+		authentication_command_uses_shared_transport_without_askpass_or_host_key_relaxation \
+		bridge_options_keep_temporary_config_alive_after_helper_drop \
+		endpoint_probe_preserves_setup_ssh_options \
+		managed_ssh_config_includes_user_config_then_fallback \
+		remote_ssh_command_uses_managed_config_when_present \
+		shared_ssh_transport_survives_helper_config_drop
+	do
+		_filter="$_filter and not test($_t)"
+	done
+	cargo nextest run --frozen -j 2 --no-fail-fast -E "$_filter" \
+		--status-level fail --final-status-level fail \
+		--failure-output final --success-output never
+}
+
+package() {
+	install -Dm755 target/release/herdr -t "$pkgdir"/usr/bin/
+	install -Dm644 README.md -t "$pkgdir"/usr/share/doc/$pkgname/
+	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+
+	target/release/herdr completion bash | install -Dm644 /dev/stdin \
+		"$pkgdir"/usr/share/bash-completion/completions/herdr
+	target/release/herdr completion fish | install -Dm644 /dev/stdin \
+		"$pkgdir"/usr/share/fish/vendor_completions.d/herdr.fish
+	target/release/herdr completion zsh | install -Dm644 /dev/stdin \
+		"$pkgdir"/usr/share/zsh/site-functions/_herdr
+}
+
+sha512sums="
+c90c84c8959f4ad5eafbd36ab23b73da0ed732bea402568d5177919181342f8f69c893ad931b9666bc6b78a68c0a2796b2f8b0dc0fb0bb0bd52121cc1ea69d71  herdr-tui-0.9.5.tar.gz
+7883953b20974c487318a134d826bf87e76e9c80f9be1aebf63a0cf362c7e03291842ed3acff61b1892efa85dc72ef37bd60da301f266675c47623e4808a4895  zig-0.16.0-x86_64.tar.xz
+722bfd6e8caaba984292d47c80b82935aa1cc13f59fbc5d4543b0db5a9097d36a25df379f094895a596b6fddb0dcf323f699a60885665a57863f8760bcd872a7  uucode-2826a37a4562284fdacd8fa029d49509cc9bffcd.tar.gz
+fb20b73af4bb818d02374ea5444662e03349c89d1421447df38a4355545b645c50a1d329bc0e42cda316047d1b150bdc286bb2dbafb9f55c29d93f9a311d5186  translate-c-4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz
+4a9480a571e796c8b8da475da572244fc633b52f39c89411fc8ce3c2c06ae4623b23eeca7343543de45a2c901ca7739d80935ff6f4aa17ad89818384ed29fbcd  arocc-f97cdfc3779aec4b242299e2fc9a1c828c3547c6.tar.gz
+24af62614540bfe4fd4666275aa0b868066df1d66ae3b8a8c6f6ba51cf8e92d89e7942501c5bbbd8420ef1219bfaa9700b98b2a67cc0718845114136df6f9de0  ghostty-themes-release-20260831-151010-752a9c0.tgz
+cc7a03a6f7aa5d780342e28268b86c5b292645a6b8355222db6fdbdfaab63b81eaddf851e9b6d9a6916a7a82e2be4d7b43c10ab69e016c3bec12810ce94e04f3  alpine-target.patch
+a76745911bec85fff6aafb658176eca066614b7970e0cbd3307bcaee486f417b1e086556280bfabd790a5f5a6687c13e94c60fdc4327e35f752779346e87993a  zig-deps.patch
+692ed17ff52c78a0c0acd1a9b9c47bd8bbb0ba058301090a04ca5bd2ca40d513642edf90420d1bbd4fb41ff9e2f0683751ff9ad8dbc6279d7b857f85caa81344  alpine-tests.patch
+"
