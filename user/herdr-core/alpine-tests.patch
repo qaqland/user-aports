@@ -1,0 +1,13 @@
+diff --git a/crates/herdr-core/tests/distribution.rs b/crates/herdr-core/tests/distribution.rs
+--- a/crates/herdr-core/tests/distribution.rs
++++ b/crates/herdr-core/tests/distribution.rs
+@@ -278,8 +278,8 @@ fn the_install_script_installs_when_the_temp_dir_cannot_execute() {
+          export TAR_OPTIONS=--no-same-owner; \
+          export HC_INSTALL_DIR={} TMPDIR={} HERDR_RELEASES_URL={}; \
+-         /usr/bin/sh {}/../../distribution/install.sh; \
+-         /usr/bin/sh {}/../../distribution/install.sh",
++         /bin/sh {}/../../distribution/install.sh; \
++         /bin/sh {}/../../distribution/install.sh",
+         tmp.display(),
+         bin.display(),
+         tmp.display(),
