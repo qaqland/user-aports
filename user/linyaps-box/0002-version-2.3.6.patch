@@ -1,0 +1,12 @@
+The 2.3.6 release tag retained the previous project version.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.11.4) # for RHEL 8
+ project(
+   linyaps-box
+-  VERSION 2.3.5
++  VERSION 2.3.6
+   DESCRIPTION "A simple OCI runtime for desktop applications"
+   HOMEPAGE_URL "https://github.com/OpenAtom-Linyaps/linyaps-box"
+   LANGUAGES CXX)

@@ -1,0 +1,25 @@
+Include POSIX type definitions directly instead of relying on glibc's
+transitive includes.
+
+--- a/src/linyaps_box/config.h
++++ b/src/linyaps_box/config.h
+@@ -8,6 +8,8 @@
+
+ #include <nlohmann/json_fwd.hpp>
+
++#include <sys/types.h>
++
+ #include <filesystem>
+ #include <optional>
+ #include <string>
+--- a/src/linyaps_box/os/fs.h
++++ b/src/linyaps_box/os/fs.h
+@@ -9,6 +9,8 @@
+ #include "linyaps_box/utils/utils.h"
+
+ #include <fmt/format.h>
++#include <sys/stat.h>
++#include <sys/types.h>
+ #include <sys/statfs.h>
+
+ #include <filesystem>

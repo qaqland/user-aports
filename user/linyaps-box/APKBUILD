@@ -1,0 +1,46 @@
+# Maintainer: qaqland <qaq@qaq.land>
+pkgname=linyaps-box
+pkgver=2.3.6
+pkgrel=0
+pkgdesc="Simple OCI runtime mainly used by Linyaps"
+url="https://github.com/OpenAtom-Linyaps/linyaps-box"
+arch="x86_64 aarch64 loongarch64"
+license="LGPL-3.0-or-later"
+makedepends="
+	cmake
+	fmt-dev
+	gtest-dev
+	libcap-dev
+	libseccomp-dev
+	nlohmann-json
+	samurai
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/OpenAtom-Linyaps/linyaps-box/archive/refs/tags/$pkgver.tar.gz
+	0001-musl-includes.patch
+	0002-version-2.3.6.patch
+	"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=None \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-Dlinyaps-box_ENABLE_SYSTEMD_INTEGRATION=OFF \
+		-Dlinyaps-box_MAKE_RELEASE=ON \
+		-Dlinyaps-box_OFFLINE_BUILD=ON
+	cmake --build build
+}
+
+check() {
+	ctest --test-dir build --output-on-failure
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}
+
+sha512sums="
+7de65cdac9184d2dbdc3a5fe81ff2226d655d8f02d6c358791e89e9ca1aa608592a033896cc62e0065057beb2ac2a1cd803a065b5dac0d95ebdeb62c570389da  linyaps-box-2.3.6.tar.gz
+79a788c31b9a4fb9744d99c0b3ee298ea632109bc58dae02d7cc0b0759bc14bed9f01e83c03f8429c6aeeb510c84bea26cd59597941e7493e7643d884e894a1c  0001-musl-includes.patch
+16889099ef7f5bbe54428a5461901f56607e8d0e134899bccd33eee5118507109203b41fa78160c2c31506e204225d2b3871493aa29f58a539ac6d7b7cc28124  0002-version-2.3.6.patch
+"
