@@ -1,0 +1,24 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index dda3c73..21a12f3 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -6494,6 +6494,7 @@ name = "quickjs-jit-sys"
+ version = "0.12.11"
+ source = "git+https://github.com/longbridge/quickjs-jit?rev=96593cd7a54440ac060a391b8baea7e9a3cf1393#96593cd7a54440ac060a391b8baea7e9a3cf1393"
+ dependencies = [
++ "bindgen",
+  "cc",
+ ]
+ 
+diff --git a/crates/herdr-shell/Cargo.toml b/crates/herdr-shell/Cargo.toml
+index 7b16a1b..fb8b4e8 100644
+--- a/crates/herdr-shell/Cargo.toml
++++ b/crates/herdr-shell/Cargo.toml
+@@ -37,6 +37,7 @@ rquickjs = { package = "quickjs-jit", version = "0.12.11", git = "https://github
+     "macro",
+     "loader",
+     "jit-abi",
++    "bindgen",
+ ], optional = true }
+ rquickjs-jit = { package = "quickjs-jit-runtime", version = "0.12.11", git = "https://github.com/longbridge/quickjs-jit", rev = "96593cd7a54440ac060a391b8baea7e9a3cf1393", features = ["compiler"], optional = true }
+ # The stdlib facade pins LLRT modules and shares our VM through rquickjs-compat.

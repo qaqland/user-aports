@@ -1,0 +1,89 @@
+# Maintainer: qaqland <qaq@qaq.land>
+pkgname=herdr-app
+pkgver=0.1.21
+pkgrel=0
+pkgdesc="Desktop app for persistent terminals and coding agents"
+url="https://herdr.dev/"
+arch="x86_64"
+license="Apache-2.0"
+depends="herdr-core>=0.1.11
+	libxkbcommon-x11
+	mesa-egl
+	vulkan-loader
+	wayland-libs-client
+	wayland-libs-egl
+	"
+makedepends="
+	cargo
+	clang-dev
+	fontconfig-dev
+	freetype-dev
+	libxcb-dev
+	libxkbcommon-dev
+	linux-headers
+	vulkan-loader-dev
+	wayland-dev
+	"
+subpackages="$pkgname-doc"
+source="$pkgname-$pkgver.tar.gz::https://github.com/herdrdev/herdr-app/archive/refs/tags/v$pkgver.tar.gz
+	ghostty-291fd050b9e9c293c8adb6a140742649b7e42d3a.tar.gz::https://github.com/ghostty-org/ghostty/archive/291fd050b9e9c293c8adb6a140742649b7e42d3a.tar.gz
+	zig-0.16.0-$CARCH.tar.xz::https://ziglang.org/download/0.16.0/zig-$CARCH-linux-0.16.0.tar.xz
+	uucode-9d55524551411b493cca41ca06363625d90aff1e.tar.gz::https://github.com/jacobsandlund/uucode/archive/9d55524551411b493cca41ca06363625d90aff1e.tar.gz
+	translate-c-4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz::https://codeberg.org/vancluever/translate-c/archive/4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz
+	arocc-f97cdfc3779aec4b242299e2fc9a1c828c3547c6.tar.gz::https://github.com/vancluever/arocc/archive/f97cdfc3779aec4b242299e2fc9a1c828c3547c6.tar.gz
+	ghostty-themes-release-20261005-151109-31756e7.tgz::https://deps.files.ghostty.org/ghostty-themes-release-20261005-151109-31756e7.tgz
+	herdr-app.desktop
+	zig-deps.patch
+	alpine-target.patch
+	quickjs-bindgen.patch
+	"
+options="net !check" # fetch dependencies, no tests
+
+_ghostty=291fd050b9e9c293c8adb6a140742649b7e42d3a
+export ZIG="$srcdir/zig-$CARCH-linux-0.16.0/zig"
+
+prepare() {
+	if [ -d "$srcdir/ghostty-$_ghostty" ]; then
+		rm -rf vendor/ghostty
+		mv "$srcdir/ghostty-$_ghostty" vendor/ghostty
+		mv "$srcdir/uucode-9d55524551411b493cca41ca06363625d90aff1e" vendor/ghostty/uucode
+		mv "$srcdir/translate-c" vendor/ghostty/pkg/translate-c/translate-c
+		mv "$srcdir/aro-0.0.0-JSD1Qk6lNgDdcDV4Vh7Sfy-34m2TluIVOdPzMmj_0BjX" \
+			vendor/ghostty/pkg/translate-c/translate-c/aro
+		mv "$srcdir/N-V-__8AADNBBQDD4MFOa3Y7R_A8PHIeWQ1IZdOiBFZS3nZ7" \
+			vendor/ghostty/iterm2_themes
+	fi
+	default_prepare
+	cargo fetch --target="$CTARGET" --locked
+}
+
+build() {
+	# Not HERDR_APP_RELEASE: distro packages must not self-update or send
+	# release-build telemetry.
+	cargo build --frozen --release
+}
+
+package() {
+	install -Dm755 target/release/herdr-app -t "$pkgdir"/usr/bin/
+	install -Dm644 "$srcdir"/herdr-app.desktop \
+		-t "$pkgdir"/usr/share/applications/
+	install -Dm644 assets/icons/herdr-ui-icon-clean.svg \
+		"$pkgdir"/usr/share/icons/hicolor/scalable/apps/herdr-app.svg
+	install -Dm644 README.md -t "$pkgdir"/usr/share/doc/$pkgname/
+	install -Dm644 LICENSE THIRD-PARTY-NOTICES \
+		-t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+sha512sums="
+00f1c17d4825a6eea708b9d099d414d62151d05015d0302d863ce3fd8bbc6b8bc3dceadd41c76e97fafd8c8eaa0f462a1c112d8a176b8a3e679048a01931f013  herdr-app-0.1.21.tar.gz
+ce12151139295724529038f7d64376af5963f7607f441df28847cfaf7c8220fa7492de9c93dc112c6e5dc5d04f46a93144954b71ba39018945d6e14efca3f61f  ghostty-291fd050b9e9c293c8adb6a140742649b7e42d3a.tar.gz
+7883953b20974c487318a134d826bf87e76e9c80f9be1aebf63a0cf362c7e03291842ed3acff61b1892efa85dc72ef37bd60da301f266675c47623e4808a4895  zig-0.16.0-x86_64.tar.xz
+d20903be65ac1ce24c202905fd87d025aa336db55251480510ca72360091180f79181de799e2b28e9294d241fac4683111f8863c0e16c39c5af3df886902a5b5  uucode-9d55524551411b493cca41ca06363625d90aff1e.tar.gz
+fb20b73af4bb818d02374ea5444662e03349c89d1421447df38a4355545b645c50a1d329bc0e42cda316047d1b150bdc286bb2dbafb9f55c29d93f9a311d5186  translate-c-4e879eb8aba615de112eabd1231ea6e01920cead.tar.gz
+4a9480a571e796c8b8da475da572244fc633b52f39c89411fc8ce3c2c06ae4623b23eeca7343543de45a2c901ca7739d80935ff6f4aa17ad89818384ed29fbcd  arocc-f97cdfc3779aec4b242299e2fc9a1c828c3547c6.tar.gz
+5aa2a1e7f32392dde4a5bbf90f4c5d4e57f2c0e0d5346b4ff6474a22ca7fc2281bcd5a9509361bd01ac3aed1609a3b577ae644a39d7782bf7603a44786cd3d74  ghostty-themes-release-20261005-151109-31756e7.tgz
+fbe60725ceab494cc2b77403825ade1661d63b9948be85ef78ee2b3ffed32622383168d19aed69ad53494d3ef458096ae8f37d6e1717e9796ecbdc60d38c147a  herdr-app.desktop
+36445b4bb1277d642856571aa91b0b856d7909657ee1863c1274853d3f0d9a526ff22c3b373ec50410aec8bd017297e0802ae878f0f344296f1c5ae65b612d97  zig-deps.patch
+e2e7acc5dd6755b8280e485aaf57c9b654f3e4a2c77fe334a7a115b901375f965f61b780c1784f2dc561c6f9f33593d34e948000c5bafdfe96ffd6a74a56d553  alpine-target.patch
+2f7c49d8427b650ffd1ae79b6e5f0623754c3a7f368b436a961387900a473d2c4d26bd9986b83cf3751e23182be7b1caa05564bda0190b7510e626bb7aff4d9a  quickjs-bindgen.patch
+"
