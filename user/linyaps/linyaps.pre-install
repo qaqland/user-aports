@@ -1,0 +1,15 @@
+#!/bin/sh
+
+addgroup -S deepin-linglong 2>/dev/null
+adduser -S -D -H -h /var/lib/linglong -s /sbin/nologin \
+	-G deepin-linglong -g "Linyaps package manager" deepin-linglong 2>/dev/null
+
+# Allow D-Bus activation before the OpenRC service has been started.
+mkdir -p /run/linglong
+chmod 1777 /run/linglong
+chown deepin-linglong:deepin-linglong /run/linglong
+touch /run/linglong/lock
+chown deepin-linglong:deepin-linglong /run/linglong/lock
+chmod 0644 /run/linglong/lock
+
+exit 0

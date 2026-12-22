@@ -1,0 +1,56 @@
+Alpine installs the FUSE 3 unmount helper as fusermount3 and commonly links
+/etc/localtime into /etc/zoneinfo instead of /usr/share/zoneinfo.
+
+--- a/libs/linglong/src/linglong/package/layer_packager.cpp
++++ b/libs/linglong/src/linglong/package/layer_packager.cpp
+@@ -82,7 +82,7 @@
+ LayerPackager::~LayerPackager()
+ {
+     if (this->isMounted) {
+-        auto ret = utils::Cmd("fusermount")
++        auto ret = utils::Cmd("fusermount3")
+                      .exec({ "-z", "-u", (this->workDir / "unpack").string().c_str() });
+         if (!ret) {
+             LogW("failed to umount {}, please umount it manually",
+--- a/libs/linglong/src/linglong/package/uab_file.cpp
++++ b/libs/linglong/src/linglong/package/uab_file.cpp
+@@ -58,7 +58,7 @@
+ UABFile::~UABFile()
+ {
+     if (!m_mountPoint.empty()) {
+-        auto ret = utils::Cmd("fusermount").exec({ "-z", "-u", m_mountPoint.c_str() });
++        auto ret = utils::Cmd("fusermount3").exec({ "-z", "-u", m_mountPoint.c_str() });
+         if (!ret) {
+             LogE("failed to umount {}, please umount it manually", m_mountPoint);
+         }
+--- a/libs/utils/src/linglong/utils/overlayfs.cpp
++++ b/libs/utils/src/linglong/utils/overlayfs.cpp
+@@ -114,7 +114,7 @@
+             LogD("Kernel overlay umounted: {}", merged_.string());
+         }
+     } else {
+-        auto res = utils::Cmd("fusermount").exec({ "-z", "-u", merged_.string() });
++        auto res = utils::Cmd("fusermount3").exec({ "-z", "-u", merged_.string() });
+         if (!res) {
+             LogW("failed to umount {}: {}", merged_.string(), res.error());
+         }
+--- a/libs/linglong/src/linglong/runtime/run_context.cpp
++++ b/libs/linglong/src/linglong/runtime/run_context.cpp
+@@ -830,11 +830,17 @@
+
+     auto timezone = timezoneFromPath(targetPath, zoneinfoRoot);
+     if (!timezone) {
++        timezone = timezoneFromPath(targetPath, "/etc/zoneinfo");
++    }
++    if (!timezone) {
+         auto canonicalPath = std::filesystem::weakly_canonical(targetPath, ec);
+         if (ec) {
+             return LINGLONG_ERR(fmt::format("failed to canonicalize {}", targetPath), ec);
+         }
+         timezone = timezoneFromPath(canonicalPath, zoneinfoRoot);
++        if (!timezone) {
++            timezone = timezoneFromPath(canonicalPath, "/etc/zoneinfo");
++        }
+     }
+
+     if (timezone) {

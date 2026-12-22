@@ -1,0 +1,28 @@
+Check the effective user instead of the USER environment variable. D-Bus
+activation and OpenRC can change UID without setting USER accordingly.
+The --init-run helper may become root inside its new user namespace, so
+only enforce the service account when starting the daemon.
+
+--- a/apps/ll-package-manager/src/main.cpp
++++ b/apps/ll-package-manager/src/main.cpp
+@@ -28,7 +28,9 @@
+ #include <memory>
+ #include <string>
+
++#include <pwd.h>
+ #include <sys/stat.h>
++#include <unistd.h>
+
+ namespace {
+
+@@ -294,7 +296,8 @@
+     auto ret = QMetaObject::invokeMethod(
+       QCoreApplication::instance(),
+       [&ociRuntime, &options]() {
+-          QString user = qgetenv("USER");
++          const auto *pw = getpwuid(geteuid());
++          const QString user = pw ? QString::fromUtf8(pw->pw_name) : QString{};
+-          if (user != LINGLONG_USERNAME) {
++          if (options.initRunContext.empty() && user != LINGLONG_USERNAME) {
+               LogE("PM is designed to run as {}", LINGLONG_USERNAME);
+               QCoreApplication::exit(-1);

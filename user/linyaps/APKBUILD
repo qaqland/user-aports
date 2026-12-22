@@ -1,0 +1,99 @@
+# Maintainer: qaqland <qaq@qaq.land>
+pkgname=linyaps
+pkgver=1.14.5
+pkgrel=0
+pkgdesc="Cross-distribution Linux package management toolkit"
+url="https://github.com/OpenAtom-Linyaps/linyaps"
+arch="x86_64 aarch64 loongarch64"
+license="LGPL-3.0-or-later"
+install="$pkgname.pre-install"
+pkgusers="deepin-linglong"
+pkggroups="deepin-linglong"
+depends="
+	bash
+	curl
+	erofs-utils
+	fuse-overlayfs
+	fuse3
+	linyaps-box
+	polkit
+	"
+makedepends="
+	cmake
+	elogind-dev
+	elfutils-dev
+	fmt-dev
+	gettext-dev
+	glib-dev
+	gtest-dev
+	libcap-dev
+	libseccomp-dev
+	linux-headers
+	nlohmann-json
+	openssl-dev
+	ostree-dev
+	qt6-qtbase-dev
+	qt6-qtbase-private-dev
+	qt6-qttools-dev
+	samurai
+	util-linux-dev
+	yaml-cpp-dev
+	"
+subpackages="
+	$pkgname-lang
+	$pkgname-bash-completion
+	$pkgname-fish-completion
+	$pkgname-zsh-completion
+	$pkgname-openrc
+	$pkgname-polkit-passwordless:polkit_passwordless:noarch
+	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/OpenAtom-Linyaps/linyaps/archive/refs/tags/$pkgver.tar.gz
+	0001-musl-portability.patch
+	0002-alpine-compatibility.patch
+	0003-effective-user.patch
+	$pkgname.initd
+	$pkgname-polkit-passwordless.rules
+	"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=None \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBEXECDIR=lib \
+		-DENABLE_CPM=OFF \
+		-DLINGLONG_VERSION="$pkgver"
+	cmake --build build
+}
+
+check() {
+	# UnpackFuse needs /dev/fuse; XDGTest needs a world-writable /tmp.
+	ctest --test-dir build --output-on-failure \
+		-E 'UnpackFuse|XDGTest.GetXDGRuntimeDir'
+}
+
+polkit_passwordless() {
+	pkgdesc="Passwordless polkit rules for Linyaps (wheel group)"
+	depends="$pkgname=$pkgver-r$pkgrel polkit"
+
+	install -Dm644 "$srcdir"/$pkgname-polkit-passwordless.rules \
+		"$subpkgdir"/etc/polkit-1/rules.d/49-linyaps-wheel.rules
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+	mv "$pkgdir"/usr/share/zsh/vendor-completions \
+		"$pkgdir"/usr/share/zsh/site-functions
+	install -Dm755 "$srcdir"/linyaps.initd "$pkgdir"/etc/init.d/linyaps
+	install -dm755 -o "$pkgusers" -g "$pkggroups" "$pkgdir"/var/lib/linglong
+	install -dm755 "$pkgdir"/etc/linglong/config.d
+	install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname
+}
+
+sha512sums="
+d84af65130f117b605edbdd052bc2bc2222172a9501400c1c35be873b712ffd72269128741f039e16b00523f67b7124d196b2497a31efb1ac32c42cb493cfde2  linyaps-1.14.5.tar.gz
+f93a2bb3083f062397275ae3b0cc3b8d640b37d944584d16340eb6d7fa595ad899ced5ddbea830b1b5c6b24350db45d1b5f746c5231a0a977a69ac3bd39bde3c  0001-musl-portability.patch
+ed1d4919acb038f803b45d7c44fdc361a3e7f2d1a7cb9794156424ab72abeefb2db04ed112bb9846570edffabc42ca8fbfbc8b6e477ceacce731fc8b28ce6e4e  0002-alpine-compatibility.patch
+e4a2ea580cf6bb5edf096b1cb7497034aa6f98317accb9d7683ba05c7c2deea7650acbb6050f1db854b02ee518c2cb7645a06da8b5b6c265db7d64908107ae90  0003-effective-user.patch
+3a97c1facdc4fb9cac9fdd67742c161fcdab18156006afae19277e974371f95516d9c92db2e07403353437240c592b667ad1cd25d5faa54a9c0148d177409478  linyaps.initd
+a9ec02800f5df991bbba4114e099d769bf54041410ac1d50293c1d8c183b315eaab54af3baf3bd5e97a71c7de337df990c2576af5c1f4a2e22470a1530a531a4  linyaps-polkit-passwordless.rules
+"

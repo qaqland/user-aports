@@ -1,0 +1,17 @@
+#!/sbin/openrc-run
+
+description="Linyaps package manager"
+supervisor=supervise-daemon
+command="/usr/lib/linglong/ll-package-manager"
+command_user="deepin-linglong:deepin-linglong"
+pidfile="/run/linglong/package-manager.pid"
+
+depend() {
+	need dbus polkit
+}
+
+start_pre() {
+	checkpath -d -m 0755 -o deepin-linglong:deepin-linglong /var/lib/linglong
+	checkpath -d -m 1777 -o deepin-linglong:deepin-linglong /run/linglong
+	checkpath -f -m 0644 -o deepin-linglong:deepin-linglong /run/linglong/lock
+}
